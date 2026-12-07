@@ -1,0 +1,9 @@
+{
+  "name": "langgraph-battle-ai-arena-root",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "build": "npm --prefix Frontend install && npm --prefix Frontend run build && npm --prefix Backend install --include=dev && npm --prefix Backend run build",
+    "start": "npm --prefix Backend start"
+  }
+}
