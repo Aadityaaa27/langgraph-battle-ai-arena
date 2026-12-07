@@ -187,32 +187,48 @@ export default function ChatInterface({ user, token, onLogout }) {
             {isSearching && pendingProblem && (
               <div className="mb-12">
                 <UserMessage message={pendingProblem} />
+
+                {/* ChatGPT / Perplexity style inline searching indicator */}
+                <div className="flex flex-col gap-6 my-8 px-4 w-full">
+                  <div className="inline-flex items-center gap-3 self-start px-4 py-2.5 rounded-full bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 shadow-sm">
+                    <span className="w-4 h-4 rounded-full border-2 border-zinc-300 dark:border-zinc-700 border-t-blue-600 animate-spin"></span>
+                    <span className="text-sm font-medium text-zinc-800 dark:text-zinc-200">
+                      Searching...
+                    </span>
+                    <span className="text-xs text-zinc-400 dark:text-zinc-500">
+                      Comparing AI models &amp; scoring
+                    </span>
+                  </div>
+
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+                    {[
+                      { label: 'Solution 1', dot: 'bg-emerald-500' },
+                      { label: 'Solution 2', dot: 'bg-violet-500' },
+                    ].map((item) => (
+                      <div
+                        key={item.label}
+                        className="bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-3xl p-8 shadow-sm animate-pulse"
+                      >
+                        <div className="text-sm font-semibold tracking-wide uppercase text-zinc-400 mb-6 flex items-center gap-2">
+                          <span className={`w-2 h-2 rounded-full ${item.dot}`}></span>
+                          {item.label}
+                        </div>
+                        <div className="space-y-3">
+                          <div className="h-4 bg-zinc-200 dark:bg-zinc-800 rounded w-3/4"></div>
+                          <div className="h-4 bg-zinc-200 dark:bg-zinc-800 rounded w-full"></div>
+                          <div className="h-4 bg-zinc-200 dark:bg-zinc-800 rounded w-5/6"></div>
+                          <div className="h-24 bg-zinc-100 dark:bg-zinc-950 rounded-xl mt-4"></div>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </div>
               </div>
             )}
           </>
         )}
         <div ref={endOfMessagesRef} />
       </main>
-
-      {/* Searching Popup Overlay */}
-      {isSearching && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/35 backdrop-blur-xs px-4">
-          <div className="w-full max-w-sm bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-3xl p-6 shadow-xl text-center">
-            <div className="w-12 h-12 mx-auto mb-4 rounded-full border-4 border-zinc-200 dark:border-zinc-700 border-t-blue-600 animate-spin"></div>
-            <h3 className="text-lg font-semibold text-zinc-900 dark:text-zinc-50">
-              Searching...
-            </h3>
-            <p className="text-sm text-zinc-500 dark:text-zinc-400 mt-1.5">
-              Both AI models are solving your problem and the Judge is scoring them.
-            </p>
-            {pendingProblem && (
-              <div className="mt-4 px-3 py-2 rounded-xl bg-zinc-100 dark:bg-zinc-950 text-xs text-zinc-600 dark:text-zinc-300 truncate">
-                "{pendingProblem}"
-              </div>
-            )}
-          </div>
-        </div>
-      )}
 
       <div className="p-6 bg-white dark:bg-zinc-900 border-t border-zinc-200 dark:border-zinc-800">
         <div className="max-w-4xl mx-auto">
@@ -222,17 +238,20 @@ export default function ChatInterface({ user, token, onLogout }) {
               value={inputValue}
               onChange={(e) => setInputValue(e.target.value)}
               placeholder="Ask a problem..."
-              disabled={isSearching}
-              className="w-full bg-zinc-100 dark:bg-zinc-950 text-zinc-900 dark:text-zinc-100 border-none rounded-full py-4 pl-6 pr-16 focus:ring-2 focus:ring-blue-500 focus:outline-none placeholder-zinc-400 transition-shadow shadow-sm hover:shadow-md text-lg disabled:opacity-60"
+              className="w-full bg-zinc-100 dark:bg-zinc-950 text-zinc-900 dark:text-zinc-100 border-none rounded-full py-4 pl-6 pr-16 focus:ring-2 focus:ring-blue-500 focus:outline-none placeholder-zinc-400 transition-shadow shadow-sm hover:shadow-md text-lg"
             />
             <button
               type="submit"
               className="absolute right-2 bg-blue-600 hover:bg-blue-700 text-white p-2.5 rounded-full transition-colors flex items-center justify-center disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
               disabled={!inputValue.trim() || isSearching}
             >
-              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" className="w-5 h-5">
-                <path d="M3.478 2.404a.75.75 0 00-.926.941l2.432 7.905H13.5a.75.75 0 010 1.5H4.984l-2.432 7.905a.75.75 0 00.926.94 60.519 60.519 0 0018.445-8.986.75.75 0 000-1.218A60.517 60.517 0 003.478 2.404z" />
-              </svg>
+              {isSearching ? (
+                <span className="w-5 h-5 rounded-full border-2 border-white/40 border-t-white animate-spin"></span>
+              ) : (
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" className="w-5 h-5">
+                  <path d="M3.478 2.404a.75.75 0 00-.926.941l2.432 7.905H13.5a.75.75 0 010 1.5H4.984l-2.432 7.905a.75.75 0 00.926.94 60.519 60.519 0 0018.445-8.986.75.75 0 000-1.218A60.517 60.517 0 003.478 2.404z" />
+                </svg>
+              )}
             </button>
           </form>
         </div>
