@@ -4,6 +4,7 @@ import cors from "cors"
 import path from "path";
 import fs from "fs";
 import { fileURLToPath } from "url";
+import { authRouter, requireAuth } from "./auth/auth.js";
 
 const app = express();
 app.use(express.json())
@@ -19,6 +20,7 @@ const publicPath = fs.existsSync(path.resolve(__dirname, "../public"))
     : path.resolve(__dirname, "../../public");
 
 app.use(express.static(publicPath));
+app.use("/api/auth", authRouter);
 
 
 app.get('/api/test', async (req, res) => {
@@ -28,16 +30,32 @@ app.get('/api/test', async (req, res) => {
     res.json(result)
 })
 
-app.post("/invoke", async (req, res) => {
+app.post("/invoke", requireAuth, async (req, res) => {
 
     const { input } = req.body
-    const result = await runGraph(input)
+    if (!input || typeof input !== "string" || !input.trim()) {
+        res.status(400).json({
+            message: "Please provide a valid problem input.",
+            success: false,
+        });
+        return;
+    }
 
-    res.status(200).json({
-        message: "Graph executed successfully",
-        success: true,
-        result
-    })
+    try {
+        const result = await runGraph(input)
+
+        res.status(200).json({
+            message: "Graph executed successfully",
+            success: true,
+            result
+        })
+    } catch (error) {
+        const message = error instanceof Error ? error.message : "Failed to run AI arena";
+        res.status(500).json({
+            message,
+            success: false,
+        });
+    }
 
 })
 
